@@ -53,14 +53,19 @@ CACHE_WRITE = 35
 CACHE_READ = 60
 # Seconds before we reload error information
 CACHE_ERROR = 10
-# DCPA01 firmware needs ~100 ms to latch the sync-write before the next
-# write or the bit-0 transition recipe races and no DIII command fires.
+# DCPA01 firmware needs time to latch the sync-write before the next write
+# or the bit-0 transition recipe races and no DIII command fires.
 # See journal/2026-06-03-2-02-off-revert-investigation.md for the race
 # reproducer (66 ms gap intermittently fails, 100 / 250 / 2 000 ms all
-# pass in one-shot tests). Trialing 100 ms — the empirical floor —
-# to minimise added user-perceived latency; if OFF presses recur,
-# bump back to 200 ms (2× safety).
-DCPA01_SYNC_WRITE_DELAY = 0.1
+# pass in one-shot tests).
+# 2026-06-04: 100 ms trial FAILED in the field — an ON press on 2-02 raced
+# (audit-log gap 141 ms, +13 stayed 0, IDU never started; the missed
+# transition also trapped the holding mirror at stale-ON, perpetuating the
+# failure on every retry). A manual 2 s-gap transition started the IDU
+# immediately, confirming the command path was fine and the delay was the
+# only problem. Reverted to 200 ms (the original field-verified value;
+# 17:14 live test 2026-06-03 had a 242 ms gap and passed).
+DCPA01_SYNC_WRITE_DELAY = 0.2
 
 
 class D3netGateway:
